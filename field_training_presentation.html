@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Field Training Presentation | Tareq I. B. Terry</title>
+    <style>
+        /* --- CSS Variables & Theme --- */
+        :root {
+            --font-main: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            --bg-body: #0f0f11;
+            --text-main: #f0f0f5;
+            --text-muted: #a0a0b0;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --card-border: rgba(255, 255, 255, 0.1);
+            --glass-blur: 20px;
+            --accent-glow: rgba(255, 255, 255, 0.15);
+            --transition-speed: 0.4s;
+            
+            /* Section Colors (1-10) */
+            --c1: #ff6b6b; --c2: #feca57;
+            --c3: #48dbfb; --c4: #2e86de;
+            --c5: #1dd1a1; --c6: #10ac84;
+            --c7: #f368e0; --c8: #ff9ff3;
+            --c9: #ff9f43; --c10: #ee5253;
+            --c11: #5f27cd; --c12: #341f97;
+            --c13: #0abde3; --c14: #00d2d3;
+            --c15: #576574; --c16: #222f3e;
+            --c17: #8395a7; --c18: #576574;
+            --c19: #2e86de; --c20: #5f27cd;
+        }
+
+        [data-theme="light"] {
+            --bg-body: #f5f6fa;
+            --text-main: #2f3640;
+            --text-muted: #57606f;
+            --card-bg: rgba(255, 255, 255, 0.65);
+            --card-border: rgba(0, 0, 0, 0.05);
+            --accent-glow: rgba(0, 0, 0, 0.05);
+        }
+
+        /* --- Reset & Base --- */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            overflow-x: hidden;
+            transition: background-color var(--transition-speed), color var(--transition-speed);
+            line-height: 1.6;
+        }
+
+        /* --- Scroll Progress --- */
+        #scroll-progress {
+            position: fixed;
+            top: 0; left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--c1), var(--c3), var(--c5), var(--c7));
+            width: 0%;
+            z-index: 1000;
+            transition: width 0.1s linear;
+        }
+
+        /* --- Navigation --- */
+        nav {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 900;
+            background: rgba(15, 15, 20, 0.8);
+            backdrop-filter: blur(10px);
+            padding: 10px 30px;
+            border-radius: 50px;
+            border: 1px solid var(--card-border);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+        nav span {
+            font-weight: 600;
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+            opacity: 0.8;
+        }
+        [data-theme="light"] nav { background: rgba(255, 255, 255, 0.8); }
+
+        .theme-toggle {
+            cursor: pointer;
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            transition: transform 0.3s;
+        }
+        .theme-toggle:hover { transform: rotate(15deg) scale(1.1); }
+
+        /* --- Side Navigation (Modern Progress Bar) --- */
+        .side-nav {
+            position: fixed;
+            right: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            z-index: 800;
+            padding: 10px;
+        
+
+            /* Vertical line logic: use JS to set height or CSS variable? 
+               Easier: just a simple pseudo element track is enough for now. 
+               The dots themselves look much better. 
+            */
+            max-height: 80vh;
+            overflow-y: auto;
+            /* Hide scrollbar */
+            scrollbar-width: none; 
+            -ms-overflow-style: none;
+        }
+        .side-nav::-webkit-scrollbar { display: none; }
+
+        /* The vertical line track */
+        .side-nav::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            bottom: 20px;
+            right: 21px; /* Align with center of 12px dot + padding */
+            width: 2px;
+            background: linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.1) 10%, rgba(255, 255, 255, 0.1) 90%, transparent);
+            z-index: -1;
+        }
+
+        .dot {
+            flex-shrink: 0; /* Prevent shrinking in small heights */
+            width: 12px; 
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15);
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); /* Bouncy effect */
+            position: relative;
+            margin: 2px 0; /* Add some spacing */
+        }
+
+        /* Label on hover */
+        .dot::after {
+            content: attr(data-label);
+            position: absolute;
+            right: 25px;
+            top: 50%;
+            transform: translateY(-50%) translateX(10px);
+            opacity: 0;
+            white-space: nowrap;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-main);
+            background: rgba(0,0,0,0.6);
+            padding: 4px 10px;
+            border-radius: 4px;
+            backdrop-filter: blur(5px);
+            pointer-events: none;
+            transition: all 0.3s ease;
+        }
+
+        .dot:hover {
+            transform: scale(1.2);
+            background: rgba(255, 255, 255, 0.6);
+        }
+
+        .dot:hover::after { 
+            opacity: 1; 
+            transform: translateY(-50%) translateX(0); 
+        }
+
+        /* Active State */
+        .dot.active {
+            transform: scale(1.5);
+            background: var(--c1); /* Use theme accent color */
+            box-shadow: 0 0 15px var(--c1);
+            border-color: #fff;
+        }
+        
+        /* Active dot label always visible (optional, removed for cleaner look, keeps hover) */
+        /* .dot.active::after { opacity: 1; transform: translateY(-50%) translateX(0); } */
+
+        /* --- Slide Numbering (Modern Badge) --- */
+        .slide-number {
+            position: absolute;
+            bottom: 30px;
+            left: 30px; /* Moved to left */
+            font-size: 3rem;
+            font-weight: 800;
+            color: rgba(255,255,255,0.05);
+            pointer-events: none;
+            z-index: 0;
+            transition: all 0.3s ease;
+        }
+        
+        /* Make it pop slightly on active */
+        section.visible .slide-number {
+            color: rgba(255,255,255,0.1);
+            transform: scale(1.1);
+        }
+
+        /* --- Layout & Cards --- */
+        main {
+            width: 100%;
+            max-width: 100vw;
+        }
+
+        section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 80px 20px;
+            perspective: 1000px;
+            overflow: hidden;
+        }
+
+        .bg-shape {
+            position: absolute;
+            z-index: 0;
+            opacity: 0.4;
+            filter: blur(60px);
+            border-radius: 50%;
+            animation: float 10s infinite ease-in-out alternate;
+            transition: transform 0.1s linear;
+        }
+
+        .card {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 1000px;
+            background: var(--card-bg);
+            backdrop-filter: blur(var(--glass-blur));
+            -webkit-backdrop-filter: blur(var(--glass-blur));
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 60px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 40px;
+            align-items: center;
+            opacity: 0;
+            transform: translateY(50px) rotateX(5deg);
+            transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+
+        section.visible .card {
+            opacity: 1;
+            transform: translateY(0) rotateX(0);
+        }
+
+        .card:hover {
+            box-shadow: 0 30px 60px rgba(0,0,0,0.2), 0 0 20px var(--accent-glow);
+        }
+
+        .content {
+            z-index: 2;
+            transform: translateZ(30px);
+        }
+
+        h2 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, var(--text-main), var(--text-muted));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.1;
+        }
+
+        h3 {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        ul {
+            list-style: none;
+            margin-bottom: 30px;
+        }
+
+        li {
+            margin-bottom: 12px;
+            padding-left: 20px;
+            position: relative;
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        li::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 10px;
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            border-radius: 50px;
+            background: linear-gradient(90deg, var(--c1), var(--c2));
+            color: #fff;
+            text-decoration: none;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+        .btn:active { transform: translateY(-1px); }
+
+        .visual {
+            transform: translateZ(50px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .visual svg {
+            width: 100%;
+            max-width: 350px;
+            height: auto;
+            filter: drop-shadow(0 10px 20px rgba(0,0,0,0.2));
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* --- New Image Styles --- */
+        .profile-photo {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid rgba(255,255,255,0.8);
+            box-shadow: 0 0 30px rgba(255,255,255,0.3);
+            margin-bottom: 20px;
+            opacity: 0;
+            animation: fadeInPhoto 1s forwards 0.2s;
+        }
+        @keyframes fadeInPhoto { to { opacity: 1; } }
+
+        .project-gallery {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            width: 100%;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .project-img {
+            width: 100%;
+            max-width: 280px;
+            border-radius: 12px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            background: #000;
+        }
+
+        .project-img:hover {
+            transform: scale(1.1) rotate(0deg) !important;
+            z-index: 10;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        /* Photo Transition Logic */
+        .profile-photo.move-to-card {
+            position: fixed;
+            z-index: 10000;
+            transition: all 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+            animation: none;
+            box-shadow: 0 0 0 rgba(255,255,255,0);
+            border-color: rgba(255,255,255,0.2);
+            pointer-events: none;
+        }
+
+        /* --- Section Styling (1-18) --- */
+        /* Reusing colors by cycling */
+        #s1 .btn { background: linear-gradient(90deg, var(--c1), var(--c2)); }
+        #s1 .bg-shape { background: var(--c1); top: -10%; right: -10%; width: 600px; height: 600px; }
+        
+        #s2 .btn { background: linear-gradient(90deg, var(--c3), var(--c4)); }
+        #s2 .bg-shape { background: var(--c3); bottom: -10%; left: -10%; width: 500px; height: 500px; }
+        
+        #s3 .btn { background: linear-gradient(90deg, var(--c5), var(--c6)); }
+        #s3 .bg-shape { background: var(--c5); top: 20%; right: 40%; width: 400px; height: 400px; }
+        
+        #s4 .btn { background: linear-gradient(90deg, var(--c7), var(--c8)); }
+        #s4 .bg-shape { background: var(--c7); bottom: 10%; right: 5%; width: 450px; height: 450px; }
+        
+        #s5 .btn { background: linear-gradient(90deg, var(--c9), var(--c10)); }
+        #s5 .bg-shape { background: var(--c9); top: 10%; left: 10%; width: 550px; height: 550px; }
+        
+        #s6 .btn { background: linear-gradient(90deg, var(--c11), var(--c12)); }
+        #s6 .bg-shape { background: var(--c11); bottom: -5%; right: -5%; width: 600px; height: 600px; }
+        
+        #s7 .btn { background: linear-gradient(90deg, var(--c13), var(--c14)); }
+        #s7 .bg-shape { background: var(--c13); top: 50%; left: 50%; width: 700px; height: 700px; opacity: 0.2; }
+        
+        #s8 .btn { background: linear-gradient(90deg, var(--c15), var(--c16)); }
+        #s8 .bg-shape { background: var(--c15); top: -10%; left: 30%; width: 400px; height: 400px; }
+        
+        #s9 .btn { background: linear-gradient(90deg, var(--c17), var(--c18)); }
+        #s9 .bg-shape { background: var(--c17); bottom: 20%; left: -5%; width: 500px; height: 500px; }
+        
+        #s10 .btn { background: linear-gradient(90deg, var(--c19), var(--c20)); }
+        #s10 .bg-shape { background: var(--c19); top: 10%; right: 10%; width: 600px; height: 600px; }
+
+        /* Cycle Colors for 11-18 */
+        #s11 .btn { background: linear-gradient(90deg, var(--c1), var(--c2)); }
+        #s11 .bg-shape { background: var(--c1); bottom: -10%; right: 20%; width: 450px; height: 450px; }
+
+        #s12 .btn { background: linear-gradient(90deg, var(--c3), var(--c4)); }
+        #s12 .bg-shape { background: var(--c3); top: 10%; left: 20%; width: 500px; height: 500px; }
+
+        #s13 .btn { background: linear-gradient(90deg, var(--c5), var(--c6)); }
+        #s13 .bg-shape { background: var(--c5); bottom: 20%; right: -10%; width: 550px; height: 550px; }
+
+        #s14 .btn { background: linear-gradient(90deg, var(--c7), var(--c8)); }
+        #s14 .bg-shape { background: var(--c7); top: -5%; left: 40%; width: 400px; height: 400px; }
+
+        #s15 .btn { background: linear-gradient(90deg, var(--c9), var(--c10)); }
+        #s15 .bg-shape { background: var(--c9); bottom: 10%; left: 10%; width: 600px; height: 600px; }
+
+        #s16 .btn { background: linear-gradient(90deg, var(--c11), var(--c12)); }
+        #s16 .bg-shape { background: var(--c11); top: 20%; right: 30%; width: 500px; height: 500px; }
+
+        #s17 .btn { background: linear-gradient(90deg, var(--c13), var(--c14)); }
+        #s17 .bg-shape { background: var(--c13); bottom: -10%; left: -5%; width: 450px; height: 450px; }
+
+        #s18 .btn { background: linear-gradient(90deg, var(--c15), var(--c16)); }
+        #s18 .bg-shape { background: var(--c15); top: 10%; right: 10%; width: 600px; height: 600px; }
+
+        /* Intro Overlay */
+        #intro-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: #0f0f11;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        #intro-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(1.05);
+        }
+        .intro-bg {
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background: radial-gradient(circle at 50% 50%, #1a1a2e 0%, #0f0f11 100%);
+        }
+        .intro-title {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, #fff, #a0a0b0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            opacity: 0;
+            animation: textReveal 1s forwards 0.5s;
+        }
+        .intro-sub {
+            font-size: 1.2rem;
+            color: #a0a0b0;
+            opacity: 0;
+            animation: textReveal 1s forwards 0.8s;
+        }
+        @keyframes textReveal {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 900px) {
+            .card { grid-template-columns: 1fr; padding: 40px 30px; text-align: center; }
+            h2 { font-size: 2rem; }
+            .visual { display: none; }
+            .side-nav { display: none; }
+            nav { width: 90%; justify-content: space-between; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Intro Overlay -->
+    <div id="intro-overlay">
+        <div class="intro-bg"></div>
+        <div class="intro-content" style="text-align: center;">
+            <img src="./1.jpeg" class="profile-photo" alt="Tareq" onerror="this.style.display='none'">
+            <h1 class="intro-title">Field Training Presentation</h1>
+            <p class="intro-sub">Tareq I. B. Terry | Jakocha Company</p>
+            <p style="color: #576574; margin-top: 10px; opacity:0; animation: textReveal 1s forwards 1.2s;">Al-Aqsa University</p>
+            <p style="margin-top: 40px; color: rgba(255,255,255,0.3); font-size: 0.8rem; opacity:0; animation: textReveal 1s forwards 2s;">Press Enter to Start</p>
+        </div>
+    </div>
+
+    <!-- Page Content -->
+    <div id="page-wrapper" style="opacity: 0; transition: opacity 1s;">
+        <div id="scroll-progress"></div>
+        
+        <nav>
+            <span id="nav-title">Field Training</span>
+            <div class="theme-toggle" onclick="toggleTheme()" title="Toggle Theme">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="5"></circle>
+                    <line x1="12" y1="1" x2="12" y2="3"></line>
+                    <line x1="12" y1="21" x2="12" y2="23"></line>
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                    <line x1="1" y1="12" x2="3" y2="12"></line>
+                    <line x1="21" y1="12" x2="23" y2="12"></line>
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                </svg>
+            </div>
+        </nav>
+
+        <div class="side-nav">
+            <div class="dot active" data-label="Title" onclick="scrollToSection(0)"></div>
+            <div class="dot" data-label="Intro" onclick="scrollToSection(1)"></div>
+            <div class="dot" data-label="Objectives" onclick="scrollToSection(2)"></div>
+            <div class="dot" data-label="Projects" onclick="scrollToSection(3)"></div>
+            <div class="dot" data-label="P1: Problem" onclick="scrollToSection(4)"></div>
+            <div class="dot" data-label="P1: Solution" onclick="scrollToSection(5)"></div>
+            <div class="dot" data-label="P1: Tech" onclick="scrollToSection(6)"></div>
+            <div class="dot" data-label="P1: Screens" onclick="scrollToSection(7)"></div>
+            <div class="dot" data-label="P2: Problem" onclick="scrollToSection(8)"></div>
+            <div class="dot" data-label="P2: Solution" onclick="scrollToSection(9)"></div>
+            <div class="dot" data-label="P2: Tech" onclick="scrollToSection(10)"></div>
+            <div class="dot" data-label="P2: Screens" onclick="scrollToSection(11)"></div>
+            <div class="dot" data-label="P3: Problem" onclick="scrollToSection(12)"></div>
+            <div class="dot" data-label="P3: Solution" onclick="scrollToSection(13)"></div>
+            <div class="dot" data-label="P3: Tools" onclick="scrollToSection(14)"></div>
+            <div class="dot" data-label="Skills" onclick="scrollToSection(15)"></div>
+            <div class="dot" data-label="Conclusion" onclick="scrollToSection(16)"></div>
+            <div class="dot" data-label="Thank You" onclick="scrollToSection(17)"></div>
+        </div>
+
+        <main>
+            <!-- Slide 1: Title Slide -->
+            <section id="s1">
+                <div class="bg-shape"></div>
+                <div class="card">
+                    <div class="content">
+                        <h3>Field Training Presentation</h3>
+                        <h2>Tareq I. B. Terry</h2>
+                        <ul style="margin-top: 20px;">
+                            <li><strong>Trainee at:</strong> Jakocha Company</li>
+                            <li><strong>Trainer:</strong> Ebrahim Al Amry</li>
+                            <li><strong>Academic Supervisor:</strong> Abdul Basit Abdullah Al-Masri</li>
+                            <li><strong>University:</strong> Al-Aqsa University</li>
+                            <li><strong>Date:</strong> 3/8/2026</li>
+                        </ul>
+                    </div>
+                    <div class="visual">
+                        <img src="./1.jpeg" class="profile-photo" id="final-photo" style="opacity:0; width:200px; height:200px; border-width:5px; box-shadow:0 10px 40px rgba(0,0,0,0.5);">
+                    </div>
+                </div>
+                <div class="slide-number">01</div>
+            </section>
+
+            <!-- Slide 2: Introduction -->
+            <section id="s2">
+                <div class="bg-shape"></div>
+                <div class="card">
+                    <div class="content">
+                        <h3>Overview</h3>
+                        <h2>Introduction</h2>
+                        <p>This presentation summarizes my field training experience at <strong>Jakocha Company</strong>.</p>
+                        <ul>
+                            <li>Focused on software development and digital marketing.</li>
+                            <li>Worked on practical projects to improve technical skills.</li>
+                            <li>Contributed to real-world business solutions.</li>
+                        </ul>
+                    </div>
+                    <div class="visual">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="var(--c3)" stroke-width="1.5">
+                            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                            <line x1="8" y1="21" x2="16" y2="21"></line>
+                            <line x1="12" y1="17" x2="12" y2="21"></line>
+                        </svg>
+                    </div>
+                </div>
+                <div class="slide-number">02</div>
+            </section>
+
+            <!-- Slide 3: Training Objectives -->
+            <section id="s3">
+                <div class="bg-shape"></div>
+                <div class="card">
+                    <div class="content">
+                        <h3>Goals</h3>
+                        <h2>Training Objectives</h2>
+                        <ul>
+                            <li>Gain practical experience in a professional environment.</li>
+                            <li>Apply academic knowledge to real-world projects.</li>
+                            <li>Improve skills in software and web development.</li>
+                            <li>Understand project workflow and company operations.</li>
+                        </ul>
+                    </div>
+                    <div class="visual">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="var(--c5)" stroke-width="1.5">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M12 6v6l4 2"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div class="slide-number">03</div>
+            </section>
+
+            <!-- Slide 4: Training Projects -->
+            <section id="s4">
+                <div class="bg-shape"></div>
+                <div class="card">
+                    <div class="content">
+                        <h3>Portfolio</h3>
+                        <h2>Training Projects</h2>
+                        <p>During the training, I worked on three main projects:</p>
+                        <ul>
+                            <li><strong>Project 1:</strong> Jakocha Sales and Tasks Management System</li>
+                            <li><strong>Project 2:</strong> Jakocha Company Website</li>
+                            <li><strong>Project 3:</strong> Google Marketing Campaign for a Maintenance Website</li>
+                        </ul>
+                    </div>
+                    <div class="visual">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="var(--c7)" stroke-width="1.5">
+                            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div class="slide-number">04</div>
+            </section>
+
+            <!-- Slide 5: Project 1 Problem -->
+            <section id="s5">
+                <div class="bg-shape"></div>
+                <div class="card">
+                    <div class="content">
+                        <h3>Project 1</h3>
+                        <h2>Sales & Tasks System (Problem)</h2>
+                        <ul>
+                            <li>The company lacked a centralized system for sales and tasks.</li>
+                            <li>Sales records and task assignments were difficult to track.</li>
+                            <li>Managers needed a clear overview of activities and responsibilities.</li>
+                        </ul>
+                    </div>
+                    <div class="visual">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="var(--c9)" stroke-width="1.5">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="8" x2="12" y2="12"></line>
+                            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                        </svg>
+                    </div>
+                </div>
+                <div class="slide-number">05</div>
+            </section>
+
+            <!-- Slide 6: Project 1 Solution -->
+            <section id="s6">
+                <div class="bg-shape"></div>
+                <div class="card">
+                    <div class="content">
+                        <h3>Project 1</h3>
+                        <h2>Sales & Tasks System (Solution)</h2>
+                        <ul>
+                            <li>Developed a web-based Sales and Tasks Management System.</li>
+                            <li><strong>Features:</strong> Dashboard, sales tracking, task management tools.</li>
+                            <li><strong>Goal:</strong> Improve organization and workflow efficiency.</li>
+                        </ul>
+                    </div>
+                    <div class="visual">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="var(--c11)" stroke-width="1.5">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                            <polyline points="10 9 9 9 8 9"></polyline>
+                        </svg>
+                    </div>
+                </div>
+                <div class="slide-number">06</div>
+            </section>
+
+            <!-- Slide 7: Technologies Used -->
+            <section id="s7">
+                <div class="bg-shape"></div>
+                <div class="card">
+                    <div class="content">
+                        <h3>Project 1</h3>
+                        <h2>Technologies Used</h2>
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px;">
+                            <span style="background:rgba(255,255,255,0.1); padding:8px 15px; border-radius:20px;">ASP.NET</span>
+                            <span style="background:rgba(255,255,255,0.1); padding:8px 15px; border-radius:20px;">C#</span>
+                            <span style="background:rgba(255,255,255,0.1); padding:8px 15px; border-radius:20px;">SQL Server</span>
+                            <span style="background:rgba(255,255,255,0.1); padding:8px 15px; border-radius:20px;">HTML & CSS</span>
+                            <span style="background:rgba(255,255,255,0.1); padding:8px 15px; border-radius:20px;">Visual Studio</span>
+                            <span style="background:rgba(255,255,255,0.1); padding:8px 15px; border-radius:20px;">GitHub</span>
+                        </div>
+                    </div>
+                    <div class="visual">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="var(--c13)" stroke-width="1.5">
+                            <polyline points="16 18 22 12 16 6"></polyline>
+                            <polyline points="8 6 2 12 8 18"></polyline>
+                        </svg>
+                    </div>
+                </div>
+                <div class="slide-number">07</div>
+            </section>
+
+            <!-- Slide 8: System Screenshots -->
+            <section id="s8">
+                <div class="bg-shape"></div>
+                <div class="card">
+                    <div class="content">
+                        <h3>Project 1</h3>
+                        <h2>System Screenshots</h2>
+                        <ul>
+                            <li><strong>Dashboard:</strong> Displays sales and task summaries.</li>
+                            <li><strong>Sales Management:</strong> For managing sales records.</li>
+                            <li><strong>Task Management:</strong> For assigning and tracking employee tasks.</li>
+                        </ul>
+                    </div>
+                    <div class="visual">
+                        <div class="project-gallery">
+                            <img src="./p1.png" class="project-img" style="transform: rotate(-3deg); z-index:1; margin-bottom: -40px;">
+                            <img src="./p11.png" class="project-img" style="transform: rotate(3deg); z-index:2;">
+                        </div>
+                    </div>
+                </div>
+                <div class="slide-number">08</div>
+            </section>
+
+            <!-- Slide 9: Project 2 Problem -->
+            <section id="s9">
+                <div class="bg-shape"></div>
+                <div class="card">
+                    <div class="content">
+                        <h3>Project 2</h3>
+                        <h2>Company Website (Problem)</h2>
+                        <ul>
+                            <li>The company did not have a professional website.</li>
+                            <li>Customers had limited access to information.</li>
+                            <li>This reduced the company’s online visibility.</li>
+                        </ul>
+                    </div>
+                    <div class="visual">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="var(--c17)" stroke-width="1.5">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+                        </svg>
+                    </div>
+                </div>
+                <div class="slide-number">09</div>
+            </section>
+
+            <!-- Slide 10: Website Solution -->
+            <section id="s10">
+                <div class="bg-shape"></div>
+                <div class="card">
+                    <div class="content">
+                        <h3>Project 2</h3>
+                        <h2>Website Solution</h2>
+                        <ul>
+                            <li>Developed a modern responsive website.</li>
+                            <li>Includes Homepage, Brand section, About, and Contact pages.</li>
+                            <li>Reflects company identity and improves user experience.</li>
+                        </ul>
+                    </div>
+                    <div class="visual">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="var(--c19)" stroke-width="1.5">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="2" y1="12" x2="22" y2="12"></line>
+                            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div class="slide-number">10</div>
+            </section>
+
+            <!-- Slide 11: Website Technologies -->
+            <section id="s11">
+                <div class="bg-shape"></div>
+                <div class="card">
+                    <div class="content">
+                        <h3>Project 2</h3>
+                        <h2>Website Technologies</h2>
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px;">
+                            <span style="background:rgba(255,255,255,0.1); padding:8px 15px; border-radius:20px;">HTML5</span>
+                            <span style="background:rgba(255,255,255,0.1); padding:8px 15px; border-radius:20px;">CSS</span>
+                            <span style="background:rgba(255,255,255,0.1); padding:8px 15px; border-radius:20px;">Bootstrap</span>
+                            <span style="background:rgba(255,255,255,0.1); padding:8px 15px; border-radius:20px;">JavaScript</span>
+                            <span style="background:rgba(255,255,255,0.1); padding:8px 15px; border-radius:20px;">VS Code</span>
+                            <span style="background:rgba(255,255,255,0.1); padding:8px 15px; border-radius:20px;">GitHub</span>
+                        </div>
+                    </div>
+                    <div class="visual">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="var(--c1)" stroke-width="1.5">
+                            <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div class="slide-number">11</div>
+            </section>
+
+            <!-- Slide 12: Website Screenshots -->
+            <section id="s12">
+                <div class="bg-shape"></div>
+                <div class="card">
+                    <div class="content">
+                        <h3>Project 2</h3>
+                        <h2>Website Screenshots</h2>
+                        <ul>
+                            <li><strong>Homepage:</strong> Navigation and brand introduction.</li>
+                            <li><strong>Brand Section:</strong> Presents company products and identity.</li>
+                            <li><strong>Pages:</strong> About and Contact for communication.</li>
+                        </ul>
+                    </div>
+                    <div class="visual">
+                        <div class="project-gallery">
+                            <img src="./p2.png" class="project-img" style="transform: rotate(3deg); z-index:1; margin-bottom: -40px;">
+                            <img src="./p22.png" class="project-img" style="transform: rotate(-3deg); z-index:2;">
+                        </div>
+                    </div>
+                </div>
+                <div class="slide-number">12</div>
+            </section>
+
+            <!-- Slide 13: Project 3 Problem -->
+            <section id="s13">
+                <div class="bg-shape"></div>
+                <div class="card">
+                    <div class="content">
+                        <h3>Project 3</h3>
+                        <h2>Google Marketing Campaign (Problem)</h2>
+                        <ul>
+                            <li>The maintenance services website had low online visibility.</li>
+                            <li>It did not appear prominently in search results.</li>
+                            <li>Reduced potential customers and traffic.</li>
+                        </ul>
+                    </div>
+                    <div class="visual">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="var(--c5)" stroke-width="1.5">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            <line x1="11" y1="8" x2="11" y2="14"></line>
+                            <line x1="8" y1="11" x2="14" y2="11"></line>
+                        </svg>
+                    </div>
+                </div>
+                <div class="slide-number">13</div>
+            </section>
+
+            <!-- Slide 14: Marketing Solution -->
+            <section id="s14">
+                <div class="bg-shape"></div>
+                <div class="card">
+                    <div class="content">
+                        <h3>Project 3</h3>
+                        <h2>Marketing Campaign Solution</h2>
+                        <ul>
+                            <li>Created a Google Ads campaign to increase visibility.</li>
+                            <li>Conducted keyword research and ad creation.</li>
+                            <li>Optimized campaign for better exposure and visitors.</li>
+                        </ul>
+                    </div>
+                    <div class="visual">
+                        <div class="project-gallery">
+                            <img src="./p3.png" class="project-img" style="transform: rotate(-2deg); z-index:1; margin-bottom: -40px;">
+                            <img src="./p33.png" class="project-img" style="transform: rotate(2deg); z-index:2;">
+                        </div>
+                    </div>
+                </div>
+                <div class="slide-number">14</div>
+            </section>
+
+            <!-- Slide 15: Marketing Tools -->
+            <section id="s15">
+                <div class="bg-shape"></div>
+                <div class="card">
+                    <div class="content">
+                        <h3>Project 3</h3>
+                        <h2>Marketing Tools</h2>
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px;">
+                            <span style="background:rgba(255,255,255,0.1); padding:8px 15px; border-radius:20px;">Google Ads</span>
+                            <span style="background:rgba(255,255,255,0.1); padding:8px 15px; border-radius:20px;">Google Analytics</span>
+                            <span style="background:rgba(255,255,255,0.1); padding:8px 15px; border-radius:20px;">Keyword Planner</span>
+                            <span style="background:rgba(255,255,255,0.1); padding:8px 15px; border-radius:20px;">Google Search Tools</span>
+                        </div>
+                    </div>
+                    <div class="visual">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="var(--c9)" stroke-width="1.5">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+                        </svg>
+                    </div>
+                </div>
+                <div class="slide-number">15</div>
+            </section>
+
+            <!-- Slide 16: Skills -->
+            <section id="s16">
+                <div class="bg-shape"></div>
+                <div class="card">
+                    <div class="content">
+                        <h3>Growth</h3>
+                        <h2>Skills & Competencies</h2>
+                        <p><strong>Technical Skills:</strong></p>
+                        <ul>
+                            <li>Web development, database management.</li>
+                            <li>Website design, digital marketing.</li>
+                        </ul>
+                        <p><strong>Soft Skills:</strong></p>
+                        <ul>
+                            <li>Teamwork, communication.</li>
+                            <li>Problem solving, time management.</li>
+                        </ul>
+                    </div>
+                    <div class="visual">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="var(--c11)" stroke-width="1.5">
+                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div class="slide-number">16</div>
+            </section>
+
+            <!-- Slide 17: Conclusion -->
+            <section id="s17">
+                <div class="bg-shape"></div>
+                <div class="card">
+                    <div class="content">
+                        <h3>Summary</h3>
+                        <h2>Conclusion</h2>
+                        <ul>
+                            <li>Field training provided valuable real-world experience.</li>
+                            <li>Improved technical and professional skills significantly.</li>
+                            <li>Understood application of technology in business environments.</li>
+                        </ul>
+                    </div>
+                    <div class="visual">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="var(--c13)" stroke-width="1.5">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                        </svg>
+                    </div>
+                </div>
+                <div class="slide-number">17</div>
+            </section>
+
+            <!-- Slide 18: Thank You -->
+            <section id="s18">
+                <div class="bg-shape"></div>
+                <div class="card" style="text-align: center; display: flex; flex-direction: column; justify-content: center;">
+                    <div class="content" style="width: 100%;">
+                        <h2 style="font-size: 4rem;">Thank You</h2>
+                        <p style="font-size: 1.5rem; color: var(--text-muted);">Any Questions?</p>
+                    </div>
+                </div>
+                <div class="slide-number">18</div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        // --- Intro Logic ---
+        const introOverlay = document.getElementById('intro-overlay');
+        const pageWrapper = document.getElementById('page-wrapper');
+        let introSkipped = false;
+
+        function endIntro() {
+            if (introSkipped) return;
+            introSkipped = true;
+
+            const introPhoto = document.querySelector('#intro-overlay .profile-photo');
+            const targetPhoto = document.getElementById('final-photo');
+            const introOverlay = document.getElementById('intro-overlay');
+            const pageWrapper = document.getElementById('page-wrapper');
+            
+            // 1. Calculate positions BEFORE hiding anything
+            let startRect, endRect;
+            
+            if (introPhoto && targetPhoto) {
+                 startRect = introPhoto.getBoundingClientRect();
+                 // We need the target to be visible (in layout) to get its rect
+                 // but opacity 0 is fine.
+                 pageWrapper.style.display = 'block'; 
+                 endRect = targetPhoto.getBoundingClientRect();
+                 
+                 // Move photo to body to avoid parent transforms
+                 document.body.appendChild(introPhoto);
+                 
+                 // Set initial fixed position
+                 introPhoto.style.position = 'fixed';
+                 introPhoto.style.top = startRect.top + 'px';
+                 introPhoto.style.left = startRect.left + 'px';
+                 introPhoto.style.width = startRect.width + 'px';
+                 introPhoto.style.height = startRect.height + 'px';
+                 introPhoto.style.margin = '0';
+                 introPhoto.style.zIndex = '10000';
+                 
+                 // Force reflow
+                 void introPhoto.offsetWidth;
+                 
+                 // Animate to target
+                 introPhoto.style.transition = 'all 1.2s cubic-bezier(0.2, 0.8, 0.2, 1)';
+                 introPhoto.style.top = endRect.top + 'px';
+                 introPhoto.style.left = endRect.left + 'px';
+                 introPhoto.style.width = endRect.width + 'px';
+                 introPhoto.style.height = endRect.height + 'px';
+                 introPhoto.style.borderWidth = '5px';
+            }
+
+            // 2. Fade Out Intro / Fade In Page
+            introOverlay.classList.add('hidden');
+            pageWrapper.style.opacity = '1';
+            
+            // 3. Cleanup
+            setTimeout(() => {
+                if (targetPhoto) targetPhoto.style.opacity = '1';
+                if (introPhoto) introPhoto.remove();
+                introOverlay.style.display = 'none';
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }, 1200);
+        }
+
+        // Auto-end
+        setTimeout(endIntro, 3500);
+
+        // Skip on interaction
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === 'Escape') endIntro();
+        });
+        introOverlay.addEventListener('click', endIntro);
+        introOverlay.addEventListener('touchstart', endIntro);
+
+        // --- Logic ---
+        const sections = document.querySelectorAll('section');
+        const dots = document.querySelectorAll('.dot');
+        const navTitle = document.getElementById('nav-title');
+        const scrollProgress = document.getElementById('scroll-progress');
+
+        // Keyboard Nav
+        window.addEventListener('keydown', (e) => {
+            if (introOverlay.style.display !== 'none') return; // Only if intro done
+            
+            // Find current visible section index
+            let currentIndex = 0;
+            sections.forEach((sec, idx) => {
+                if (sec.classList.contains('visible')) currentIndex = idx;
+            });
+
+            if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+                e.preventDefault();
+                if (currentIndex < sections.length - 1) scrollToSection(currentIndex + 1);
+            } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+                e.preventDefault();
+                if (currentIndex > 0) scrollToSection(currentIndex - 1);
+            }
+        });
+
+        // 1. Intersection Observer
+        const observerOptions = { threshold: 0.4 };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    const index = Array.from(sections).indexOf(entry.target);
+                    updateActiveDot(index);
+                    
+                    const titleH2 = entry.target.querySelector('h2');
+                    if (titleH2) {
+                        navTitle.innerText = titleH2.innerText;
+                    }
+                }
+            });
+        }, observerOptions);
+
+        sections.forEach(section => observer.observe(section));
+
+        function updateActiveDot(index) {
+            dots.forEach(dot => {
+                dot.classList.remove('active');
+                dot.style.background = '';
+                dot.style.boxShadow = '';
+            });
+            
+            if (dots[index]) {
+                const dot = dots[index];
+                dot.classList.add('active');
+                
+                // Calculate color variable index (1, 3, 5... 19, then cycle)
+                const colorIndex = (index % 10) * 2 + 1;
+                const color = `var(--c${colorIndex})`;
+                
+                dot.style.background = color;
+                dot.style.boxShadow = `0 0 15px ${color}`;
+            }
+        }
+
+        function scrollToSection(index) {
+            sections[index].scrollIntoView({ behavior: 'smooth' });
+        }
+
+        window.addEventListener('scroll', () => {
+            const scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
+            const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (scrollTop / scrollHeight) * 100;
+            scrollProgress.style.width = scrolled + "%";
+        });
+
+        // Parallax & Tilt
+        let mouseX = 0, mouseY = 0;
+        let isTicking = false;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            if (!isTicking) {
+                window.requestAnimationFrame(() => {
+                    handleMouseMove();
+                    isTicking = false;
+                });
+                isTicking = true;
+            }
+        });
+
+        function handleMouseMove() {
+            const x = (window.innerWidth / 2 - mouseX) / 50;
+            const y = (window.innerHeight / 2 - mouseY) / 50;
+            document.body.style.backgroundPosition = `${x}px ${y}px`;
+
+            sections.forEach(section => {
+                if (section.classList.contains('visible')) {
+                    const card = section.querySelector('.card');
+                    if (!card) return;
+                    const rect = card.getBoundingClientRect();
+                    if (mouseX >= rect.left - 50 && mouseX <= rect.right + 50 && 
+                        mouseY >= rect.top - 50 && mouseY <= rect.bottom + 50) {
+                        const cx = rect.left + rect.width / 2;
+                        const cy = rect.top + rect.height / 2;
+                        const dx = (mouseX - cx) / 25; 
+                        const dy = (mouseY - cy) / 25;
+                        card.style.transform = `rotateY(${dx}deg) rotateX(${-dy}deg)`;
+                    } else {
+                        if (card.style.transform !== 'rotateY(0deg) rotateX(0deg)') {
+                            card.style.transform = `rotateY(0deg) rotateX(0deg)`;
+                        }
+                    }
+                }
+            });
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            if (html.getAttribute('data-theme') === 'dark') {
+                html.setAttribute('data-theme', 'light');
+            } else {
+                html.setAttribute('data-theme', 'dark');
+            }
+        }
+    </script>
+</body>
+</html>
